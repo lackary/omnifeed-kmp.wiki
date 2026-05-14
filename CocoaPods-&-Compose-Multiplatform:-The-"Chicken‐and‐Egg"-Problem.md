@@ -54,3 +54,43 @@ error: .../build/compose/cocoapods/compose-resources: No such file or directory
 To break this cycle, we use a setup script to "trick" CocoaPods into passing its validation checks. This is the logic behind our [setup_ios.sh]():
 
 ### Step 1: Create Dummy Resource Directories
+
+We manually create the directory structure that the Podspec expects. Even if the folder is empty, it satisfies the CocoaPods validation.
+
+```script
+mkdir -p sample/compose/build/compose/cocoapods/compose-resources
+```
+
+### Step 2: Generate a Dummy Framework
+
+We execute a lightweight Gradle task provided by the Kotlin plugin:
+
+```script
+./gradlew :sample:compose:generateDummyFramework
+```
+
+This task is extremely fast because it does not compile actual code. It produces an **empty framework shell** that allows `pod install` to see a valid `.framework` bundle.
+
+### Step 3: Formal Pod Installation
+
+With the dummy files in place, pod install can now complete successfully, creating the `.xcworkspace` and the necessary linking scripts.
+
+```script
+cd sample/iosApp && pod install
+```
+
+## 5. Workflow Summary
+
+Developers only need to run the initialization script once after cloning the repo or after a `clean` build:
+  1. Clean: Wipe old caches if necessary.
+  2. Create Placeholders: Manually create missing resource directories.
+  3. Generate Shell: Run `generateDummyFramework` to create the binary placeholder.
+  4. Install Pods: Link the project using CocoaPods.
+By providing these "dummy eggs" to the "chicken," we allow the environment to initialize so that real development and compilation can begin.
+
+## Why CocoaPods instead of Swift Package Manager (SPM)?
+
+While SPM is more lenient regarding missing files, CocoaPods remains the industry standard for many CMP projects because:
+  - **Native Library Support**: It provides more stable integration for complex native SDKs like Firebase, Google Sign-In, and other libraries that rely on heavy resource bundling.
+  - **Plugin Ecosystem**: Many KMP-specific plugins (like `KMP-NativeCoroutines` or SKIE) have deep integrations optimized for the CocoaPods workflow.
+
