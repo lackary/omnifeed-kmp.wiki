@@ -59,6 +59,7 @@ class UnsplashApiServiceImplTest : BaseKoinTest() {
 class UnsplashApiServiceImplTest : BaseUnsplashTest() {
     // 直接使用基底類別提供的 unsplashApiService、unsplashRepository 等屬性
 }
+```
 
 ### 步驟 2：使用 runUnsplashTest 取代 runTest
 將測試方法中的 = runTest { 替換為 = runUnsplashTest {。
